@@ -33,7 +33,7 @@ export function Navbar({ darkHero = false }: NavbarProps) {
     };
   }, [mobileOpen]);
 
-  const useLightText = darkHero && !scrolled && !mobileOpen;
+  const useLightText = mobileOpen || (darkHero && !scrolled);
 
   return (
     <>
@@ -45,12 +45,14 @@ export function Navbar({ darkHero = false }: NavbarProps) {
       </a>
 
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-border py-3'
-            : darkHero
-              ? 'bg-transparent border-b border-white/10 py-5'
-              : 'bg-white/95 border-b border-border py-4'
+        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,padding] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          mobileOpen
+            ? 'bg-[#061224] border-b border-white/10 py-4'
+            : scrolled
+              ? 'bg-white/95 backdrop-blur-md border-b border-border py-3'
+              : darkHero
+                ? 'bg-transparent border-b border-white/10 py-4 sm:py-5'
+                : 'bg-white/95 border-b border-border py-4'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10">
@@ -117,7 +119,7 @@ export function Navbar({ darkHero = false }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className={`md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+            className={`md:hidden inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border transition-colors ${
               useLightText
                 ? 'border-white/25 text-white hover:bg-white/10'
                 : 'border-border text-foreground hover:bg-muted'
@@ -131,11 +133,12 @@ export function Navbar({ darkHero = false }: NavbarProps) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-[#061224] text-white pt-28 px-6 pb-10 flex flex-col justify-between md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            style={{ backgroundColor: '#061224' }}
+            className="fixed inset-0 z-[45] bg-[#061224] text-white pt-28 px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] flex flex-col justify-between overflow-y-auto overscroll-contain md:hidden"
           >
             <nav aria-label="Mobile" className="flex flex-col divide-y divide-white/10 border-y border-white/10">
               {NAV_LINKS.map((link, idx) => (

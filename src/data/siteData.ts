@@ -314,6 +314,8 @@ export const OPEN_ROLES = [
     experience: '15+ Years',
     employmentType: 'Part-Time / Contract',
     compensation: '$70 per hour',
+    applyUrl:
+      'https://www.accenture.com/us-en/careers/jobdetails?id=R00352552_en&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic',
     overview:
       'Akinori Technologies is seeking an experienced Part-Time PLM Practice Lead to establish, lead, and grow our Product Lifecycle Management (PLM) consulting practice. The ideal candidate will bring strong technical expertise, strategic leadership, business development capabilities, and experience delivering enterprise PLM transformation programs.',
     responsibilities: [
@@ -339,6 +341,27 @@ export const OPEN_ROLES = [
     whyJoin:
       'Join Akinori Technologies in a flexible, part-time leadership role where you can leverage your expertise, build strategic client relationships, and play a key role in growing our PLM consulting practice.',
   },
+];
+
+export const MANIFESTO_SENTENCES = [
+  'Whether it’s a financial institution modernizing customer experiences, a healthcare provider enhancing patient outcomes, or a manufacturer optimizing operations through digital innovation, we deliver practical solutions that generate measurable results.',
+  'Our collaborative approach, technical excellence, and commitment to client success ensure that every engagement creates value today while building resilience for tomorrow.',
+  'At Akinori, we don’t just implement technology.',
+  'We help businesses reimagine what’s possible.',
+];
+
+// Real focus sectors & PLM platforms referenced on akinoritech.com
+export const MARQUEE_ITEMS = [
+  'Automotive',
+  'Manufacturing',
+  'Medical Devices',
+  'High Technology',
+  'Telecommunications & Networking',
+  'Siemens Teamcenter',
+  'PTC Windchill',
+  'Dassault Systèmes ENOVIA',
+  'Oracle Agile PLM',
+  'SAP PLM',
 ];
 
 // Unified real capability rows powering the xevrion/ui-lab DataTable

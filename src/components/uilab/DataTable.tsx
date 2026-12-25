@@ -166,11 +166,13 @@ export function CapabilitiesDataTable({
                 const responsiveClass =
                   col.key === 'index'
                     ? 'hidden sm:table-cell w-11'
-                    : col.key === 'focus'
-                      ? 'hidden md:table-cell'
-                      : col.key === 'primaryOutcome'
-                        ? 'hidden lg:table-cell'
-                        : '';
+                    : col.key === 'track'
+                      ? 'hidden sm:table-cell'
+                      : col.key === 'focus'
+                        ? 'hidden md:table-cell'
+                        : col.key === 'primaryOutcome'
+                          ? 'hidden lg:table-cell'
+                          : '';
                 return (
                   <th
                     key={col.key}
@@ -251,11 +253,14 @@ export function CapabilitiesDataTable({
                       {row.index}
                     </Cell>
                     <Cell className="font-medium text-foreground">
-                      <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-foreground">
+                      <span className="font-display text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.015em] text-foreground block leading-snug">
                         {row.name}
                       </span>
+                      <span className="sm:hidden mt-1 block text-[11.5px] font-medium text-muted-foreground">
+                        {row.track}
+                      </span>
                     </Cell>
-                    <Cell className="whitespace-nowrap">
+                    <Cell className="hidden sm:table-cell whitespace-nowrap">
                       <TrackBadge track={row.track} />
                     </Cell>
                     <Cell className="hidden md:table-cell text-[13.5px] text-muted-foreground">
@@ -264,11 +269,11 @@ export function CapabilitiesDataTable({
                     <Cell className="hidden lg:table-cell text-[13.5px] text-foreground/90 whitespace-nowrap">
                       {row.primaryOutcome}
                     </Cell>
-                    <Cell className="pr-4 sm:pr-5 text-right whitespace-nowrap">
+                    <Cell className="pr-3 sm:pr-5 pl-1 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => onViewDetails?.(row)}
-                        className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-medium text-accent-cobalt transition-colors hover:bg-[#0a4da2]/[0.08] cursor-pointer"
+                        className="inline-flex h-10 sm:h-8 touch-manipulation items-center gap-1 rounded-full px-2.5 sm:px-3 text-[12.5px] font-medium text-accent-cobalt transition-colors hover:bg-[#0a4da2]/[0.08] cursor-pointer"
                       >
                         Details
                         <svg aria-hidden {...STROKE} className="size-3.5">
@@ -293,25 +298,26 @@ export function CapabilitiesDataTable({
         <div aria-hidden className="h-16" />
       </motion.div>
 
-      {/* Signature xevrion/ui-lab floating bulk action pill */}
+      {/* Signature xevrion/ui-lab floating bulk action pill (mobile-safe at 375px) */}
       <div
         role="toolbar"
         aria-label="Selected capabilities actions"
         inert={!open}
         className={cn(
-          'absolute inset-x-0 bottom-3.5 mx-auto flex h-11 w-fit items-center gap-0.5 rounded-full bg-foreground py-1 pr-1 pl-4 text-[13.5px] text-background shadow-raised',
+          'absolute inset-x-0 bottom-3.5 mx-auto flex h-11 w-fit max-w-[calc(100%-16px)] items-center gap-0.5 rounded-full bg-foreground py-1 pr-1 pl-3 sm:pl-4 text-[12.5px] sm:text-[13.5px] text-background shadow-raised',
           'transition-[translate,opacity] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-[opacity]',
           open
             ? 'translate-y-0 opacity-100 duration-200'
             : 'translate-y-[calc(100%+16px)] opacity-0 duration-150 motion-reduce:translate-y-0',
         )}
       >
-        <span className="pr-2.5 whitespace-nowrap tabular-nums font-medium">
-          {shownCount} selected
+        <span className="pr-2 whitespace-nowrap tabular-nums font-medium">
+          {shownCount}
+          <span className="hidden sm:inline"> selected</span>
         </span>
-        <span aria-hidden className="mr-1 h-4 w-px bg-background/20" />
+        <span aria-hidden className="mr-0.5 sm:mr-1 h-4 w-px bg-background/20 shrink-0" />
         <BarButton onClick={copyBrief}>
-          <span aria-hidden className="grid size-4">
+          <span aria-hidden className="grid size-4 shrink-0">
             <SwapIcon visible={!copied} reduceMotion={reduceMotion}>
               <rect x="5" y="5" width="8" height="8" rx="1.5" />
               <path d="M3 10.5V4a1 1 0 0 1 1-1h6.5" />
@@ -320,23 +326,25 @@ export function CapabilitiesDataTable({
               <path d="m3.5 8.5 3 3 6-7" />
             </SwapIcon>
           </span>
-          {copied ? 'Copied' : 'Copy brief'}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+          <span className="hidden sm:inline">{copied ? '' : 'brief'}</span>
         </BarButton>
         <BarButton
           onClick={() => {
             onInquireSelected?.(selectedRows);
           }}
         >
-          <svg aria-hidden {...STROKE} className="size-4">
+          <svg aria-hidden {...STROKE} className="size-4 shrink-0">
             <path d="M3 8h10M9 4l4 4-4 4" />
           </svg>
-          Inquire selected
+          <span>Inquire</span>
+          <span className="hidden sm:inline">selected</span>
         </BarButton>
         <button
           type="button"
           onClick={() => setSelected(new Set())}
           aria-label="Clear selection"
-          className="ml-0.5 flex size-9 items-center justify-center rounded-full text-background/70 transition-colors hover:bg-background/15 hover:text-background cursor-pointer"
+          className="ml-0.5 flex size-9 shrink-0 touch-manipulation items-center justify-center rounded-full text-background/70 transition-colors hover:bg-background/15 hover:text-background cursor-pointer"
         >
           <svg aria-hidden {...STROKE} className="size-3.5">
             <path d="m4 4 8 8M12 4l-8 8" />

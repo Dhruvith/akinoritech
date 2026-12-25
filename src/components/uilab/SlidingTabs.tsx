@@ -161,7 +161,7 @@ export function SlidingTabs({
           role="tablist"
           aria-label={label}
           ref={listRef}
-          className="group/tabs relative flex gap-1 overflow-x-auto border-b border-border pb-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="group/tabs relative flex flex-wrap gap-1 border-b border-border pb-px"
           onPointerLeave={() =>
             setHover((h) => (h.visible ? { ...h, visible: false } : h))
           }
@@ -226,7 +226,7 @@ export function SlidingTabs({
                 {selected && (
                   <span
                     aria-hidden
-                    className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-accent-cobalt group-data-[ready=true]/tabs:hidden"
+                    className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-accent-cobalt lg:group-data-[ready=true]/tabs:hidden"
                   />
                 )}
               </button>
@@ -235,7 +235,7 @@ export function SlidingTabs({
           <motion.span
             aria-hidden
             style={{ clipPath: clip }}
-            className="pointer-events-none absolute inset-x-0 -bottom-px hidden h-[2px] bg-accent-cobalt group-data-[ready=true]/tabs:block"
+            className="pointer-events-none hidden lg:block absolute inset-x-0 -bottom-px h-[2px] bg-accent-cobalt group-data-[ready=true]/tabs:lg:block"
           />
         </div>
 

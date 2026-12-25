@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { BRAND, CAREERS_CONTENT, OPEN_ROLES } from '@/data/siteData';
 import { Reveal } from '@/components/MotionPrimitives';
 import { ApplicationModal } from '@/components/ApplicationModal';
 import { PageMeta } from '@/components/PageMeta';
 import { Accordion } from '@/components/uilab/Accordion';
 import { CopyEmail } from '@/components/uilab/CopyEmail';
-import careersTeam from '@/assets/careers-team.jpg';
+import careersTeam from '@/assets/careers-team.webp';
 
 export function CareersPage() {
   const [applyOpen, setApplyOpen] = useState(false);
@@ -20,9 +20,9 @@ export function CareersPage() {
       />
 
       {/* Masthead */}
-      <section className="bg-[#061224] text-white pt-36 pb-20 lg:pt-44 lg:pb-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-12 gap-12 items-center">
-          <Reveal className="lg:col-span-6 space-y-6">
+      <section className="bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6">
             <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6]">
               Careers
             </p>
@@ -38,35 +38,39 @@ export function CareersPage() {
             <p className="text-[15.5px] leading-[1.75] text-[#9db0c9]">
               {CAREERS_CONTENT.paragraphs[1]}
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-3">
               <a
                 href="#open-positions"
                 onClick={(e) => {
                   e.preventDefault();
                   document.getElementById('open-positions')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#061224] hover:bg-[#dcebfb] transition-colors"
+                className="inline-flex h-12 touch-manipulation items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#061224] hover:bg-[#dcebfb] transition-colors"
               >
                 View Open Position
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.08} className="lg:col-span-6">
+          <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-white/15">
               <img
                 src={careersTeam}
-                alt="Technology consultants collaborating in a sunlit hybrid workspace"
-                className="aspect-[16/11] w-full object-cover"
+                alt="Team meeting inside a bright modern workspace"
+                width={1600}
+                height={900}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[16/10] w-full object-cover"
               />
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Open Position */}
-      <section id="open-positions" className="bg-[#f4f6f9] py-24 lg:py-32 scroll-mt-24">
+      <section id="open-positions" className="bg-[#f4f6f9] py-20 sm:py-24 lg:py-32 scroll-mt-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
@@ -82,7 +86,7 @@ export function CareersPage() {
           <Reveal>
             <article className="rounded-2xl border border-border bg-white shadow-raised overflow-hidden">
               {/* Role Header */}
-              <div className="border-b border-border p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="border-b border-border p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
                 <div>
                   <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-accent-cobalt mb-3">
                     Practice Leadership
@@ -93,37 +97,59 @@ export function CareersPage() {
                   <p className="mt-1.5 text-[17px] text-muted-foreground">{role.subtitle}</p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setApplyOpen(true)}
-                  className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background transition-colors hover:bg-accent-cobalt cursor-pointer shrink-0"
-                >
-                  Apply Now
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  {/* Direct external redirect matching akinoritech.com/careers/ */}
+                  <a
+                    href={role.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex h-12 touch-manipulation items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background transition-colors hover:bg-accent-cobalt"
+                  >
+                    <span>Apply Now</span>
+                    <ArrowUpRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setApplyOpen(true)}
+                    className="inline-flex h-12 touch-manipulation items-center justify-center gap-2 rounded-full border border-border bg-white px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>Email HR</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Meta grid */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border border-b border-border bg-[#fafbfd]">
+              {/* Meta grid - mobile safe 1 -> 2 -> 4 columns */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-b border-border bg-[#fafbfd]">
                 {[
                   { label: 'Location', value: role.location },
                   { label: 'Experience', value: role.experience },
                   { label: 'Employment Type', value: role.employmentType },
                   { label: 'Compensation', value: role.compensation },
-                ].map((meta) => (
-                  <div key={meta.label} className="p-6">
+                ].map((meta, idx) => (
+                  <div
+                    key={meta.label}
+                    className={`p-5 sm:p-6 ${
+                      idx > 0 ? 'border-t sm:border-t-0 border-border' : ''
+                    } ${idx >= 2 ? 'sm:border-t lg:border-t-0' : ''} ${
+                      idx % 2 === 1 ? 'sm:border-l' : ''
+                    } ${idx > 0 ? 'lg:border-l' : ''}`}
+                  >
                     <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">
                       {meta.label}
                     </p>
-                    <p className="font-display text-[15.5px] font-semibold text-foreground">
+                    <p className="font-display text-[15.5px] font-semibold text-foreground tabular-nums">
                       {meta.value}
                     </p>
                   </div>
                 ))}
               </div>
 
-              {/* Overview + xevrion/ui-lab Accordion */}
-              <div className="p-8 sm:p-10 lg:p-12 space-y-8">
+              {/* Overview + Accordion */}
+              <div className="p-7 sm:p-10 lg:p-12 space-y-8">
                 <div>
                   <h4 className="font-display text-xl font-semibold text-foreground mb-3">
                     Job Overview
@@ -165,11 +191,23 @@ export function CareersPage() {
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground shrink-0">
                     <span>Questions?</span>
                     <CopyEmail email={BRAND.email} href={BRAND.emailHref} />
                   </div>
                 </div>
+
+                <p className="text-xs text-muted-foreground pt-2 border-t border-border">
+                  Apply Now opens the external job posting in a new tab. Prefer direct contact? Use{' '}
+                  <button
+                    type="button"
+                    onClick={() => setApplyOpen(true)}
+                    className="font-medium text-accent-cobalt hover:underline cursor-pointer"
+                  >
+                    Email HR
+                  </button>{' '}
+                  to prepare an application to {BRAND.email}.
+                </p>
               </div>
             </article>
           </Reveal>

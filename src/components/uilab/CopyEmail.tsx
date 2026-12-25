@@ -51,18 +51,18 @@ export function CopyEmail({
 
   const shown =
     status === 'copied' ? copiedText : status === 'failed' ? "Couldn't copy" : email;
-  const slots = Math.max(email.length, copiedText.length, 13);
+  const slots = Math.max(email.length, copiedText.length, 10);
   const isDark = tone === 'dark';
 
   return (
-    <span className={cn('inline-flex items-center gap-1', className)}>
+    <span className={cn('inline-flex max-w-full items-center gap-1', className)}>
       <span className="group/copy relative inline-flex">
         <button
           type="button"
           onClick={copy}
           aria-label={`Copy ${email}`}
           className={cn(
-            'relative flex h-9 touch-manipulation items-center rounded-md px-2 font-mono text-[13.5px] outline-hidden transition-[scale,background-color] duration-150 ease-out select-none cursor-pointer active:scale-[0.96] motion-reduce:transition-[background-color]',
+            'relative flex h-10 touch-manipulation items-center rounded-md px-2 font-mono text-[13.5px] outline-hidden transition-[scale,background-color] duration-150 ease-out select-none cursor-pointer active:scale-[0.96] motion-reduce:transition-[background-color]',
             isDark
               ? 'text-white hover:bg-white/10 focus-visible:outline-white'
               : 'text-foreground hover:bg-muted focus-visible:outline-foreground',

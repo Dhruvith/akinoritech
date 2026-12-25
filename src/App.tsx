@@ -1,14 +1,36 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
-import { Navbar } from './components/Navbar';
-import { Footer } from './components/Footer';
-import { ScrollProgress } from './components/MotionPrimitives';
-import { HomePage } from './pages/HomePage';
-import { AboutPage } from './pages/AboutPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { CareersPage } from './pages/CareersPage';
-import { ContactPage } from './pages/ContactPage';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { ScrollProgress } from '@/components/MotionPrimitives';
+import { HomePage } from '@/pages/HomePage';
+
+// Code-split secondary routes for faster initial page load
+const AboutPage = lazy(() =>
+  import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
+const ServicesPage = lazy(() =>
+  import('@/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })),
+);
+const CareersPage = lazy(() =>
+  import('@/pages/CareersPage').then((m) => ({ default: m.CareersPage })),
+);
+const ContactPage = lazy(() =>
+  import('@/pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="min-h-[60vh] flex items-center justify-center bg-white text-sm text-muted-foreground"
+    >
+      Loading…
+    </div>
+  );
+}
 
 function Layout() {
   const { pathname, hash } = useLocation();
@@ -20,18 +42,20 @@ function Layout() {
   }, [pathname, hash]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B1628]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground overflow-x-clip">
       <ScrollProgress />
       <Navbar darkHero />
       <main id="main-content" className="flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/careers" element={<CareersPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
     </div>

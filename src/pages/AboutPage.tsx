@@ -4,7 +4,7 @@ import { ABOUT_CONTENT } from '@/data/siteData';
 import { Reveal } from '@/components/MotionPrimitives';
 import { PageMeta } from '@/components/PageMeta';
 import { DirectionalRouterLink } from '@/components/uilab/DirectionalUnderline';
-import aboutCollaboration from '@/assets/about-collaboration.jpg';
+import aboutCollaboration from '@/assets/about-collaboration.webp';
 
 export function AboutPage() {
   return (
@@ -15,31 +15,31 @@ export function AboutPage() {
       />
 
       {/* Masthead */}
-      <section className="bg-[#061224] text-white pt-36 pb-20 lg:pt-44 lg:pb-24">
+      <section className="bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <Reveal>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
-              About Us · {ABOUT_CONTENT.eyebrow}
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.032em] leading-[1.06] max-w-4xl">
-              {ABOUT_CONTENT.heading}
-            </h1>
-          </Reveal>
+          <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
+            About Us · {ABOUT_CONTENT.eyebrow}
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.032em] leading-[1.06] max-w-4xl">
+            {ABOUT_CONTENT.heading}
+          </h1>
         </div>
       </section>
 
       {/* Panoramic image */}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 -mt-10 relative z-10">
-          <Reveal>
-            <div className="overflow-hidden rounded-2xl border border-border bg-muted shadow-raised">
-              <img
-                src={aboutCollaboration}
-                alt="Akinori Technologies consulting executives collaborating"
-                className="w-full aspect-[16/7] object-cover"
-              />
-            </div>
-          </Reveal>
+          <div className="overflow-hidden rounded-2xl border border-border bg-muted shadow-raised">
+            <img
+              src={aboutCollaboration}
+              alt="Akinori Technologies team collaborating around laptops"
+              width={1600}
+              height={1067}
+              fetchPriority="high"
+              decoding="async"
+              className="w-full aspect-[16/7] object-cover"
+            />
+          </div>
         </div>
       </section>
 
@@ -56,7 +56,7 @@ export function AboutPage() {
               </blockquote>
             </Reveal>
 
-            <Reveal delay={0.08} className="lg:col-span-8 space-y-5 text-[16px] leading-[1.8] text-muted-foreground">
+            <Reveal delay={0.06} className="lg:col-span-8 space-y-5 text-[16px] leading-[1.8] text-muted-foreground">
               {ABOUT_CONTENT.paragraphs.map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
@@ -69,7 +69,7 @@ export function AboutPage() {
       <section className="bg-[#f4f6f9] py-20 lg:py-28 border-y border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 grid md:grid-cols-2 gap-6">
           <Reveal>
-            <div className="h-full rounded-2xl bg-[#061224] text-white p-9 sm:p-11">
+            <div className="h-full rounded-2xl bg-[#061224] text-white p-8 sm:p-11">
               <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-white/50 mb-4">
                 01 · Vision
               </p>
@@ -80,8 +80,8 @@ export function AboutPage() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.08}>
-            <div className="h-full rounded-2xl bg-white border border-border p-9 sm:p-11">
+          <Reveal delay={0.06}>
+            <div className="h-full rounded-2xl bg-white border border-border p-8 sm:p-11">
               <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-accent-cobalt mb-4">
                 02 · Mission
               </p>
@@ -94,8 +94,8 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Core Values - crisp typographic hairline grid */}
-      <section className="bg-white py-24 lg:py-32">
+      {/* Core Values */}
+      <section className="bg-white py-20 sm:py-24 lg:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <Reveal className="max-w-2xl mb-14">
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-[-0.03em] text-foreground">
@@ -107,7 +107,7 @@ export function AboutPage() {
             {ABOUT_CONTENT.coreValues.map((val, idx) => (
               <Reveal key={val.title} delay={idx * 0.04} className="h-full">
                 <div className="h-full border-r border-b border-border p-8 lg:p-9 transition-colors duration-200 hover:bg-[#f7f9fc]">
-                  <span className="font-mono-tech text-[11.5px] text-accent-cobalt">
+                  <span className="font-mono-tech text-[11.5px] text-accent-cobalt tabular-nums">
                     {val.index}
                   </span>
                   <h3 className="font-display text-xl font-semibold text-foreground mt-4 mb-2.5">
@@ -127,7 +127,7 @@ export function AboutPage() {
       <section className="bg-[#f4f6f9] py-20 lg:py-28 border-t border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <Reveal>
-            <div className="rounded-2xl bg-white border border-border p-9 sm:p-12 lg:p-14 grid lg:grid-cols-12 gap-10 items-center">
+            <div className="rounded-2xl bg-white border border-border p-8 sm:p-12 lg:p-14 grid lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-foreground">
                   {ABOUT_CONTENT.whyHeading}
@@ -148,10 +148,10 @@ export function AboutPage() {
                 <div className="flex flex-wrap items-center gap-5">
                   <Link
                     to="/contact"
-                    className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors"
+                    className="group inline-flex h-12 touch-manipulation items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors"
                   >
                     Let’s Connect
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
                   <DirectionalRouterLink
                     to="/services"

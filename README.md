@@ -1,37 +1,38 @@
 # Akinori Technologies (`AKINORITECH`)
 
-Redesigned marketing and careers website for **Akinori Technologies** ([akinoritech.com](https://akinoritech.com/)), preserving the company's complete original information with a refined editorial design system and tactile interaction components.
+Redesigned marketing and careers website for **Akinori Technologies** ([akinoritech.com](https://akinoritech.com/)), preserving the company's complete original information with an editorial design system, tactile `xevrion/ui-lab` interactions, real Unsplash stock photography (optimized to WebP), and responsive accessibility compliance across mobile, tablet, and desktop.
 
 ## Highlights
-- **Faithful Content:** Includes every page (`Home`, `Who We Are`, `What We Do`, `Careers`, `Let’s Connect`), all 6 Core Technology Solutions, all 3 Digital Transformation Practices, all 5 Focus Industries, Vision/Mission/Core Values, the PLM Engineer (Part-Time PLM Practice Lead) opening, and official Sanford, FL contact details.
-- **Bug Fixes vs. Original Site:**
-  - Replaces the careers page's misdirected external Apply link with a dedicated in-app application flow pre-addressed to `hr@akinoritech.com`.
-  - Replaces the broken contact form with full client-side validation, pre-filled service inquiry support from the Capabilities Data Table, and direct email dispatch.
-  - Removes dead `#` social link placeholders.
-- **Interaction Craft (`xevrion/ui-lab`, MIT):** Integrates adapted standalone components from [lab.xevrion.dev](https://lab.xevrion.dev/) (`DataTable`, `SlidingTabs`, `CopyEmail`, `DirectionalUnderline`, `MagneticButton`, `Accordion`, and `SendButton`).
-- **Cohesive Photography:** Bespoke editorial photography bundled locally in `src/assets/` for instant load and zero external hotlink risk.
-- **Accessible & Motion-Safe:** Semantic HTML, skip-to-content link, ARIA roles/live regions, keyboard navigation, and full `prefers-reduced-motion` support.
+- **Faithful Content & Redirects:** Includes every page (`Home`, `Who We Are`, `What We Do`, `Careers`, `Let’s Connect`), all 6 Core Technology Solutions, all 3 Digital Transformation Practices, all 5 Focus Industries, Vision/Mission/Core Values, the **PLM Engineer (Part-Time PLM Practice Lead)** opening with its direct external Apply redirect matching `akinoritech.com/careers/` (plus a direct `Email HR` modal to `hr@akinoritech.com`), and official Sanford, FL contact details.
+- **Interactive Craft (`xevrion/ui-lab`, MIT):** Adapted standalone components from [lab.xevrion.dev](https://lab.xevrion.dev/):
+  - `CapabilitiesDataTable` — sortable, multi-selectable capabilities & practices matrix with zero-bounce row reordering, mobile-safe layout, and floating bulk action bar (`Copy brief`, `Inquire selected`).
+  - `Sheet` — native iOS-curve flick-to-dismiss detail drawer for inspecting any capability inline.
+  - `SlidingTabs` — dual-spring clipped underline tabs for Focus Industries (wraps cleanly on mobile/tablet).
+  - `Marquee` — WAAPI optical-lens marquee pausing smoothly on hover with real focus sectors & PLM platforms.
+  - `FocusParagraph` — interactive sentence-by-sentence focus paragraph on Home.
+  - `HoverPreviewRow` — velocity-tilted pointer-following photo preview across Digital Transformation Practices.
+  - `CopyEmail` — 3D split-flap wave copy interaction for phone and email.
+  - `DirectionalUnderline` — pointer-entry-aware `clip-path` underlines.
+  - `MagneticButton`, `Accordion`, and `SendButton` (quadratic-bezier paper-plane flight).
+- **Real Stock Photography:** All photography is real, license-free Unsplash stock imagery bundled locally as optimized WebP (`1.23 MB` total across 11 photos).
+- **Performance & Accessibility:** Route-level code splitting (`React.lazy` + `Suspense`), explicit image dimensions (`width`/`height`, `loading="lazy"`, `fetchPriority="high"` on hero), `robots.txt` + `sitemap.xml`, keyboard navigation, `16px` mobile form inputs (no iOS auto-zoom), focus-visible states, and full `prefers-reduced-motion` support.
 
 ## Tech Stack
 - React 19 + TypeScript
 - Vite 7
 - Tailwind CSS v4
 - Motion (`motion/react`)
-- React Router v7 (`HashRouter` for seamless static hosting)
+- React Router v7 (`HashRouter`)
 - Lucide React
 
 ## Development
 ```bash
 npm install
 npm run dev
-```
-
-## Production Build
-```bash
 npm run build
-npm run preview
 ```
 
 ## Credits
 - Interaction components adapted from [`xevrion/ui-lab`](https://github.com/xevrion/ui-lab) (MIT License) by Yash Bavadiya.
-- Built for Akinori Technologies (`784 Summer Palm Ct, Sanford, Florida, 32771`).
+- Photography via [Unsplash](https://unsplash.com/).
+- Audited against [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) and [`vercel-labs/web-interface-guidelines`](https://github.com/vercel-labs/web-interface-guidelines).

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { BRAND } from '@/data/siteData';
@@ -24,7 +24,11 @@ export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [mapLoaded, setMapLoaded] = useState(false);
 
-  // Pre-fill when arriving from the xevrion/ui-lab DataTable bulk action bar.
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
   useEffect(() => {
     const services = searchParams.get('services');
     if (!services) return;
@@ -42,13 +46,17 @@ export function ContactPage() {
     const next: FieldErrors = {};
     if (!name.trim()) next.name = 'Please enter your name.';
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Please enter a valid email address.';
+      next.email = 'Please enter a valid email address (for example, name@company.com).';
     }
-    if (!subject.trim()) next.subject = 'Please add a brief subject.';
+    if (!subject.trim()) next.subject = 'Please add a short subject line.';
     if (!message.trim() || message.trim().length < 10) {
-      next.message = 'Please share a short message (at least 10 characters).';
+      next.message = 'Please share a brief message (at least 10 characters).';
     }
     setErrors(next);
+    if (next.name) nameRef.current?.focus();
+    else if (next.email) emailRef.current?.focus();
+    else if (next.subject) subjectRef.current?.focus();
+    else if (next.message) messageRef.current?.focus();
     return Object.keys(next).length === 0;
   }
 
@@ -64,28 +72,26 @@ export function ContactPage() {
       />
 
       {/* Masthead */}
-      <section className="bg-[#061224] text-white pt-36 pb-20 lg:pt-44 lg:pb-24">
+      <section className="bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <Reveal>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
-              Let’s Connect
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.032em] leading-[1.06]">
-              Contact Us
-            </h1>
-            <p className="mt-5 max-w-2xl text-[17.5px] text-[#cddae9]">
-              We’d love to hear from you! Get in touch with our team.
-            </p>
-          </Reveal>
+          <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
+            Let’s Connect
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.032em] leading-[1.06]">
+            Contact Us
+          </h1>
+          <p className="mt-5 max-w-2xl text-[17.5px] text-[#cddae9]">
+            We’d love to hear from you! Get in touch with our team.
+          </p>
         </div>
       </section>
 
       {/* Main Content */}
-      <section className="bg-[#f4f6f9] py-20 lg:py-28">
+      <section className="bg-[#f4f6f9] py-16 sm:py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Contact Form */}
-          <Reveal className="lg:col-span-7">
-            <div className="rounded-2xl border border-border bg-white p-8 sm:p-10 lg:p-12 shadow-raised">
+          <Reveal className="lg:col-span-7 min-w-0">
+            <div className="rounded-2xl border border-border bg-white p-6 sm:p-10 lg:p-12 shadow-raised">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
                 Send us a Message
               </h2>
@@ -94,9 +100,13 @@ export function ContactPage() {
               </p>
 
               {submitted ? (
-                <div className="mt-8 rounded-2xl bg-[#f4f7fc] border border-border p-8 text-center space-y-5">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mt-8 rounded-2xl bg-[#f4f7fc] border border-border p-7 sm:p-8 text-center space-y-5"
+                >
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0a4da2]/10 text-accent-cobalt">
-                    <CheckCircle2 className="h-6 w-6" />
+                    <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-display text-xl font-semibold text-foreground">
@@ -111,9 +121,9 @@ export function ContactPage() {
                   <div className="flex flex-wrap justify-center gap-3 pt-1">
                     <a
                       href={mailtoHref}
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors"
+                      className="inline-flex h-11 touch-manipulation items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors"
                     >
-                      <Mail className="h-4 w-4" />
+                      <Mail className="h-4 w-4" aria-hidden="true" />
                       Open in Email Client
                     </a>
                     <button
@@ -125,7 +135,7 @@ export function ContactPage() {
                         setSubject('');
                         setMessage('');
                       }}
-                      className="inline-flex h-11 items-center rounded-full border border-border bg-white px-6 text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
+                      className="inline-flex h-11 touch-manipulation items-center rounded-full border border-border bg-white px-6 text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
                     >
                       Send Another Message
                     </button>
@@ -149,23 +159,27 @@ export function ContactPage() {
                         Your Name *
                       </label>
                       <input
+                        ref={nameRef}
                         id="contact-name"
+                        name="name"
                         type="text"
+                        autoComplete="name"
                         value={name}
                         onChange={(e) => {
                           setName(e.target.value);
                           if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
                         }}
-                        placeholder="Your Name"
+                        placeholder="Jordan Taylor…"
                         aria-invalid={Boolean(errors.name)}
-                        className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none transition-colors ${
+                        aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                        className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors ${
                           errors.name
                             ? 'border-red-400 focus:border-red-500'
                             : 'border-border focus:border-accent-cobalt'
                         }`}
                       />
                       {errors.name && (
-                        <p role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
+                        <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
                           {errors.name}
                         </p>
                       )}
@@ -179,24 +193,29 @@ export function ContactPage() {
                         Your Email *
                       </label>
                       <input
+                        ref={emailRef}
                         id="contact-email"
+                        name="email"
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        spellCheck={false}
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
                           if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                         }}
-                        placeholder="you@company.com"
-                        autoComplete="email"
+                        placeholder="you@company.com…"
                         aria-invalid={Boolean(errors.email)}
-                        className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none transition-colors ${
+                        aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                        className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors ${
                           errors.email
                             ? 'border-red-400 focus:border-red-500'
                             : 'border-border focus:border-accent-cobalt'
                         }`}
                       />
                       {errors.email && (
-                        <p role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
+                        <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
                           {errors.email}
                         </p>
                       )}
@@ -211,23 +230,27 @@ export function ContactPage() {
                       Subject *
                     </label>
                     <input
+                      ref={subjectRef}
                       id="contact-subject"
+                      name="subject"
                       type="text"
+                      autoComplete="off"
                       value={subject}
                       onChange={(e) => {
                         setSubject(e.target.value);
                         if (errors.subject) setErrors((p) => ({ ...p, subject: undefined }));
                       }}
-                      placeholder="How can we help your organization?"
+                      placeholder="Project inquiry or consulting topic…"
                       aria-invalid={Boolean(errors.subject)}
-                      className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none transition-colors ${
+                      aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                      className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors ${
                         errors.subject
                           ? 'border-red-400 focus:border-red-500'
                           : 'border-border focus:border-accent-cobalt'
                       }`}
                     />
                     {errors.subject && (
-                      <p role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
+                      <p id="contact-subject-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
                         {errors.subject}
                       </p>
                     )}
@@ -241,23 +264,26 @@ export function ContactPage() {
                       Your Message *
                     </label>
                     <textarea
+                      ref={messageRef}
                       id="contact-message"
+                      name="message"
                       rows={5}
                       value={message}
                       onChange={(e) => {
                         setMessage(e.target.value);
                         if (errors.message) setErrors((p) => ({ ...p, message: undefined }));
                       }}
-                      placeholder="Tell us about your project, challenge, or inquiry..."
+                      placeholder="Tell us about your project, challenge, or inquiry…"
                       aria-invalid={Boolean(errors.message)}
-                      className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none transition-colors resize-none ${
+                      aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                      className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors resize-none ${
                         errors.message
                           ? 'border-red-400 focus:border-red-500'
                           : 'border-border focus:border-accent-cobalt'
                       }`}
                     />
                     {errors.message && (
-                      <p role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
+                      <p id="contact-message-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
                         {errors.message}
                       </p>
                     )}
@@ -281,8 +307,8 @@ export function ContactPage() {
           </Reveal>
 
           {/* Direct Contact & Privacy Map */}
-          <Reveal delay={0.08} className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl border border-border bg-white p-8 sm:p-9 space-y-6 shadow-raised">
+          <Reveal delay={0.06} className="lg:col-span-5 min-w-0 space-y-6">
+            <div className="rounded-2xl border border-border bg-white p-6 sm:p-9 space-y-6 shadow-raised overflow-hidden">
               <h2 className="font-display text-2xl font-semibold text-foreground">Get in Touch</h2>
 
               <div className="divide-y divide-border border-y border-border">
@@ -296,7 +322,7 @@ export function ContactPage() {
                     rel="noreferrer"
                     className="inline-flex items-start gap-2.5 text-[15px] font-medium text-foreground hover:text-accent-cobalt transition-colors leading-relaxed"
                   >
-                    <MapPin className="h-4.5 w-4.5 text-accent-cobalt shrink-0 mt-0.5" />
+                    <MapPin className="h-4.5 w-4.5 text-accent-cobalt shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{BRAND.address}</span>
                   </a>
                 </div>
@@ -309,7 +335,7 @@ export function ContactPage() {
                     email={BRAND.phone}
                     href={BRAND.phoneHref}
                     copiedText="Phone copied"
-                    className="-ml-2"
+                    className="-ml-2 max-w-full"
                   />
                 </div>
 
@@ -320,8 +346,8 @@ export function ContactPage() {
                   <CopyEmail
                     email={BRAND.email}
                     href={BRAND.emailHref}
-                    copiedText="Copied to clipboard"
-                    className="-ml-2"
+                    copiedText="Copied"
+                    className="-ml-2 max-w-full"
                   />
                 </div>
               </div>
@@ -338,7 +364,7 @@ export function ContactPage() {
                 />
               ) : (
                 <div className="h-72 bg-[#061224] text-white flex flex-col items-center justify-center p-8 text-center ink-grid">
-                  <MapPin className="h-6 w-6 text-[#b9d9f6] mb-3" />
+                  <MapPin className="h-6 w-6 text-[#b9d9f6] mb-3" aria-hidden="true" />
                   <p className="font-display text-lg font-semibold">Sanford, Florida</p>
                   <p className="mt-1 text-xs text-white/60 max-w-xs leading-relaxed">
                     Google Maps is paused until you choose to load it.
@@ -347,18 +373,18 @@ export function ContactPage() {
                     <button
                       type="button"
                       onClick={() => setMapLoaded(true)}
-                      className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#061224] hover:bg-[#dcebfb] transition-colors cursor-pointer"
+                      className="inline-flex h-11 items-center touch-manipulation rounded-full bg-white px-5 text-xs font-semibold text-[#061224] hover:bg-[#dcebfb] transition-colors cursor-pointer"
                     >
-                      Accept & Load Map
+                      Accept &amp; Load Map
                     </button>
                     <a
                       href={BRAND.mapsUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-white/25 px-5 py-2.5 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+                      className="inline-flex h-11 touch-manipulation items-center gap-1 rounded-full border border-white/25 px-5 text-xs font-medium text-white hover:bg-white/10 transition-colors"
                     >
                       Open Maps
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
