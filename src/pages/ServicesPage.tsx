@@ -1,0 +1,201 @@
+import { useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
+import {
+  CAPABILITY_ROWS,
+  SERVICES_CONTENT,
+  TRANSFORMATION_SERVICES,
+} from '@/data/siteData';
+import { Reveal } from '@/components/MotionPrimitives';
+import { PageMeta } from '@/components/PageMeta';
+import { CapabilitiesDataTable, type CapabilityRow } from '@/components/uilab/DataTable';
+import { Accordion } from '@/components/uilab/Accordion';
+import { DirectionalRouterLink } from '@/components/uilab/DirectionalUnderline';
+
+import serviceRestructuring from '@/assets/service-restructuring.jpg';
+import serviceAi from '@/assets/service-ai-robotics.jpg';
+import serviceModernization from '@/assets/service-modernization.jpg';
+
+const PRACTICE_IMAGES = {
+  restructuring: serviceRestructuring,
+  ai: serviceAi,
+  modernization: serviceModernization,
+};
+
+export function ServicesPage() {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.replace('#', '');
+    const el = document.getElementById(id);
+    if (el) {
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    }
+  }, [hash]);
+
+  function handleInquireSelected(selected: CapabilityRow[]) {
+    const names = selected.map((r) => r.name).join(', ');
+    navigate(`/contact?services=${encodeURIComponent(names)}`);
+  }
+
+  return (
+    <>
+      <PageMeta
+        title="Our Services — AKINORITECH"
+        description={SERVICES_CONTENT.intro}
+      />
+
+      {/* Masthead */}
+      <section className="bg-[#061224] text-white pt-36 pb-20 lg:pt-44 lg:pb-24">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <Reveal>
+            <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
+              Our Services · What We Do
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.032em] leading-[1.07] max-w-4xl">
+              {SERVICES_CONTENT.heading}
+            </h1>
+            <p className="mt-6 max-w-2xl text-[17px] leading-[1.7] text-[#cddae9]">
+              {SERVICES_CONTENT.intro}
+            </p>
+
+            <div className="mt-10 flex flex-wrap gap-2.5">
+              {TRANSFORMATION_SERVICES.map((svc) => (
+                <a
+                  key={svc.id}
+                  href={`#${svc.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(svc.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/10"
+                >
+                  <span className="font-mono-tech text-white/55">{svc.index}</span>
+                  <span>{svc.title}</span>
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Flagship Transformation Practices */}
+      <section className="bg-white py-24 lg:py-32">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-24 lg:space-y-32">
+          {TRANSFORMATION_SERVICES.map((service, idx) => {
+            const reversed = idx % 2 === 1;
+            return (
+              <div
+                key={service.id}
+                id={service.id}
+                className="scroll-mt-28 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center"
+              >
+                <Reveal className={`lg:col-span-6 ${reversed ? 'lg:order-2' : ''}`}>
+                  <div className="overflow-hidden rounded-2xl border border-border bg-muted">
+                    <img
+                      src={PRACTICE_IMAGES[service.imageKey]}
+                      alt={service.title}
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </div>
+                </Reveal>
+
+                <Reveal
+                  delay={0.06}
+                  className={`lg:col-span-6 space-y-6 ${reversed ? 'lg:order-1' : ''}`}
+                >
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-accent-cobalt">
+                    {service.index} · {service.eyebrow}
+                  </p>
+                  <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-foreground leading-[1.12]">
+                    {service.title}
+                  </h2>
+                  <p className="text-[16px] leading-[1.78] text-muted-foreground">
+                    {service.description}
+                  </p>
+                  <ul className="space-y-3 pt-1">
+                    {service.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-3 text-[15px] text-foreground">
+                        <Check className="h-4.5 w-4.5 text-accent-cobalt shrink-0 mt-1" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="pt-2">
+                    <DirectionalRouterLink
+                      to={`/contact?services=${encodeURIComponent(service.title)}`}
+                      rest
+                      className="text-sm font-semibold text-foreground py-0.5"
+                    >
+                      Discuss {service.title}
+                    </DirectionalRouterLink>
+                  </div>
+                </Reveal>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Complete Interactive DataTable + Accordion breakdown */}
+      <section className="bg-[#f4f6f9] py-24 lg:py-32 border-t border-border">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <Reveal className="max-w-3xl mb-12">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-foreground">
+              Technology Solutions Matrix
+            </h2>
+            <p className="mt-3 text-[15.5px] leading-[1.7] text-muted-foreground">
+              Compare all six core technology solutions alongside our three specialized
+              transformation practices. Select rows to build a consulting brief or request an
+              introductory conversation.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <CapabilitiesDataTable
+              rows={CAPABILITY_ROWS}
+              onInquireSelected={handleInquireSelected}
+              onViewDetails={(row) => {
+                document.getElementById(row.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+            />
+          </Reveal>
+
+          {/* Expandable Core Solutions detail accordion (xevrion/ui-lab) */}
+          <div className="mt-20 grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <Reveal className="lg:col-span-4 space-y-4">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
+                Core technology solutions
+              </h3>
+              <p className="text-[15px] leading-[1.7] text-muted-foreground">
+                Explore each core practice area in detail to see how Akinori Technologies supports
+                modernization and sustainable enterprise growth.
+              </p>
+              <Link
+                to="/contact"
+                className="group inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors mt-2"
+              >
+                <span>Start a Conversation</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </Reveal>
+
+            <Reveal delay={0.08} className="lg:col-span-8 rounded-2xl bg-white border border-border px-7 sm:px-9 py-2">
+              <Accordion
+                className="border-y-0"
+                defaultOpen={[0, 3]}
+                items={CAPABILITY_ROWS.slice(0, 6).map((c) => ({
+                  question: `${c.index} — ${c.name}`,
+                  answer: c.summary,
+                  items: [`Primary Focus: ${c.focus}`, `Outcome: ${c.primaryOutcome}`],
+                }))}
+              />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
