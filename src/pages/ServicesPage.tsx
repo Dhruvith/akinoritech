@@ -1,15 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Compass,
+  Cpu,
+  GitBranch,
+  Layers,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
 import {
   CAPABILITY_ROWS,
+  CORE_SOLUTIONS,
+  PROCESS_STEPS,
   SERVICES_CONTENT,
   TRANSFORMATION_SERVICES,
 } from '@/data/siteData';
 import { Reveal } from '@/components/MotionPrimitives';
 import { PageMeta } from '@/components/PageMeta';
+import { VantaBackdrop } from '@/components/VantaBackdrop';
+import { SpotlightGrid } from '@/components/uilab/SpotlightGrid';
+import { StickyStack } from '@/components/uilab/StickyStack';
 import { CapabilitiesDataTable, type CapabilityRow } from '@/components/uilab/DataTable';
-import { Accordion } from '@/components/uilab/Accordion';
 import { DirectionalRouterLink } from '@/components/uilab/DirectionalUnderline';
 import { Sheet } from '@/components/uilab/Sheet';
 
@@ -23,6 +37,15 @@ const PRACTICE_IMAGES = {
   modernization: { src: serviceModernization, w: 1200, h: 673 },
 };
 
+const SOLUTION_ICONS = {
+  compass: Compass,
+  sparkles: Sparkles,
+  layers: Layers,
+  cpu: Cpu,
+  gitBranch: GitBranch,
+  users: Users,
+};
+
 export function ServicesPage() {
   const { hash } = useLocation();
   const navigate = useNavigate();
@@ -33,7 +56,7 @@ export function ServicesPage() {
     const id = hash.replace('#', '');
     const el = document.getElementById(id);
     if (el) {
-      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 140);
     }
   }, [hash]);
 
@@ -42,23 +65,38 @@ export function ServicesPage() {
     navigate(`/contact?services=${encodeURIComponent(names)}`);
   }
 
+  const spotlightFeatures = CORE_SOLUTIONS.map((sol) => {
+    const Icon = SOLUTION_ICONS[sol.icon];
+    const row = CAPABILITY_ROWS.find((r) => r.id === sol.id);
+    return {
+      id: sol.id,
+      index: sol.index,
+      title: sol.title,
+      description: sol.description,
+      tag: sol.capabilities[0],
+      icon: <Icon className="size-5" aria-hidden="true" />,
+      onAction: row ? () => setActiveCapability(row) : undefined,
+    };
+  });
+
   return (
     <>
-      <PageMeta
-        title="Our Services — AKINORITECH"
-        description={SERVICES_CONTENT.intro}
-      />
+      <PageMeta title="Our Services — AKINORITECH" description={SERVICES_CONTENT.intro} />
 
-      {/* Masthead */}
-      <section className="bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <section className="relative bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24 overflow-hidden">
+        <VantaBackdrop mode="fog" className="opacity-55" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#061224]/60 via-[#061224]/50 to-[#061224]"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
             Our Services · What We Do
           </p>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.032em] leading-[1.07] max-w-4xl">
             {SERVICES_CONTENT.heading}
           </h1>
-          <p className="mt-6 max-w-2xl text-[17px] leading-[1.7] text-[#cddae9]">
+          <p className="mt-6 max-w-2xl text-[17px] leading-[1.7] text-[#d0dceb]">
             {SERVICES_CONTENT.intro}
           </p>
 
@@ -71,9 +109,9 @@ export function ServicesPage() {
                   e.preventDefault();
                   document.getElementById(svc.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }}
-                className="inline-flex h-10 touch-manipulation items-center gap-2 rounded-full border border-white/20 px-4 text-xs font-medium text-white transition-colors hover:bg-white/10"
+                className="inline-flex h-11 touch-manipulation items-center gap-2 rounded-full border border-white/25 px-4 text-xs font-medium text-white transition-colors hover:bg-white/10"
               >
-                <span className="font-mono-tech text-white/55 tabular-nums">{svc.index}</span>
+                <span className="font-mono-tech text-white/60 tabular-nums">{svc.index}</span>
                 <span>{svc.title}</span>
               </a>
             ))}
@@ -81,9 +119,26 @@ export function ServicesPage() {
         </div>
       </section>
 
+      {/* Core Spotlight Grid */}
+      <section className="bg-[#f4f6f9] py-20 sm:py-24 lg:py-28 border-b border-border">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <Reveal className="max-w-2xl mb-12">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-foreground">
+              Core technology solutions
+            </h2>
+            <p className="mt-3 text-[15.5px] leading-[1.7] text-muted-foreground">
+              Comprehensive IT consulting and professional services designed to help organizations
+              modernize and grow.
+            </p>
+          </Reveal>
+
+          <SpotlightGrid features={spotlightFeatures} />
+        </div>
+      </section>
+
       {/* Flagship Transformation Practices */}
       <section className="bg-white py-20 sm:py-24 lg:py-32">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-20 sm:space-y-24 lg:space-y-32">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 space-y-20 sm:space-y-24 lg:space-y-32">
           {TRANSFORMATION_SERVICES.map((service, idx) => {
             const reversed = idx % 2 === 1;
             const img = PRACTICE_IMAGES[service.imageKey];
@@ -144,56 +199,60 @@ export function ServicesPage() {
         </div>
       </section>
 
-      {/* Complete Interactive DataTable + Accordion breakdown */}
+      {/* Capabilities Matrix + Process Sticky Stack */}
       <section className="bg-[#f4f6f9] py-20 sm:py-24 lg:py-32 border-t border-border">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <Reveal className="max-w-3xl mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-foreground">
-              Technology Solutions Matrix
-            </h2>
-            <p className="mt-3 text-[15.5px] leading-[1.7] text-muted-foreground">
-              Compare all 6 core technology solutions alongside our 3 specialized transformation
-              practices. Select rows to build a consulting brief or click Details to inspect.
-            </p>
-          </Reveal>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 space-y-20">
+          <div>
+            <Reveal className="max-w-3xl mb-10">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-foreground">
+                Technology Solutions Matrix
+              </h2>
+              <p className="mt-3 text-[15.5px] leading-[1.7] text-muted-foreground">
+                Sort, compare, and select capabilities to carry directly into your Contact inquiry.
+              </p>
+            </Reveal>
 
-          <Reveal delay={0.05}>
             <CapabilitiesDataTable
               rows={CAPABILITY_ROWS}
               onInquireSelected={handleInquireSelected}
               onViewDetails={(row) => setActiveCapability(row)}
             />
-          </Reveal>
+          </div>
 
-          <div className="mt-20 grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <Reveal className="lg:col-span-4 space-y-4">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <Reveal className="lg:col-span-5 space-y-5">
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-accent-cobalt">
+                How We Engage
+              </p>
               <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
-                Core technology solutions
+                From strategic advisory to resilient execution.
               </h3>
-              <p className="text-[15px] leading-[1.7] text-muted-foreground">
-                Explore each core practice area in detail to see how Akinori Technologies supports
-                modernization and sustainable enterprise growth.
+              <p className="text-[15px] leading-[1.75] text-muted-foreground">
+                Every engagement aligns people, strategy, and technology around measurable business
+                value.
               </p>
               <Link
                 to="/contact"
-                className="group inline-flex h-11 touch-manipulation items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors mt-2"
+                className="inline-flex h-12 touch-manipulation items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors mt-2"
               >
                 <span>Start a Conversation</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
-
-            <Reveal delay={0.06} className="lg:col-span-8 rounded-2xl bg-white border border-border px-6 sm:px-9 py-2">
-              <Accordion
-                className="border-y-0"
-                defaultOpen={[0, 3]}
-                items={CAPABILITY_ROWS.slice(0, 6).map((c) => ({
-                  question: `${c.index} — ${c.name}`,
-                  answer: c.summary,
-                  items: [`Primary Focus: ${c.focus}`, `Outcome: ${c.primaryOutcome}`],
-                }))}
+            <div className="lg:col-span-7">
+              <StickyStack
+                items={PROCESS_STEPS}
+                label="Engagement process"
+                heading={
+                  <>
+                    <h4 className="font-display text-lg font-semibold tracking-tight text-foreground">
+                      Our Engagement Process
+                    </h4>
+                    <p className="text-[13px] text-muted-foreground">Scroll to explore each phase.</p>
+                  </>
+                }
               />
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
@@ -220,7 +279,7 @@ export function ServicesPage() {
                 type="button"
                 onClick={() => setActiveCapability(null)}
                 aria-label="Close capability details"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -235,7 +294,7 @@ export function ServicesPage() {
                 setActiveCapability(null);
                 navigate(`/contact?services=${encodeURIComponent(name)}`);
               }}
-              className="inline-flex h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors cursor-pointer"
+              className="inline-flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors cursor-pointer"
             >
               <span>Inquire about {activeCapability.name}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

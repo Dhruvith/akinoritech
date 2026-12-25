@@ -4,6 +4,7 @@ import { ABOUT_CONTENT } from '@/data/siteData';
 import { Reveal } from '@/components/MotionPrimitives';
 import { PageMeta } from '@/components/PageMeta';
 import { DirectionalRouterLink } from '@/components/uilab/DirectionalUnderline';
+import { VantaBackdrop } from '@/components/VantaBackdrop';
 import aboutCollaboration from '@/assets/about-collaboration.webp';
 
 export function AboutPage() {
@@ -15,8 +16,13 @@ export function AboutPage() {
       />
 
       {/* Masthead */}
-      <section className="bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <section className="relative bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24 overflow-hidden">
+        <VantaBackdrop mode="fog" className="opacity-55" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#061224]/60 via-[#061224]/50 to-[#061224]"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
             About Us · {ABOUT_CONTENT.eyebrow}
           </p>

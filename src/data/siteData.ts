@@ -364,6 +364,30 @@ export const MARQUEE_ITEMS = [
   'SAP PLM',
 ];
 
+// Process steps derived strictly from akinoritech.com's stated consulting approach.
+export const PROCESS_STEPS = [
+  {
+    title: 'Align Strategy & Business Goals',
+    detail: 'Advisory',
+    text: 'We work collaboratively with your organization to understand unique operational challenges and align technology strategy, architecture, and planning with business objectives.',
+  },
+  {
+    title: 'Modernize Processes & Operations',
+    detail: 'Transformation',
+    text: 'By combining industry expertise with modern cloud, AI, data, and automation capabilities, we help modernize essential processes and strengthen operational efficiency.',
+  },
+  {
+    title: 'Connect Platforms & Engineering',
+    detail: 'Integration',
+    text: 'From enterprise applications and Product Lifecycle Management (PLM) to systems integration, we connect platforms and engineering workflows for dependable data exchange.',
+  },
+  {
+    title: 'Deliver Lasting Resilience',
+    detail: 'Partnership',
+    text: 'Every engagement is grounded in trust, integrity, quality, and excellence—creating practical value today while building resilience for long-term growth.',
+  },
+];
+
 // Unified real capability rows powering the xevrion/ui-lab DataTable
 export const CAPABILITY_ROWS = [
   {

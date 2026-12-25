@@ -1,336 +1,263 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2, Mail, MapPin } from 'lucide-react';
-import { BRAND } from '@/data/siteData';
-import { Reveal } from '@/components/MotionPrimitives';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import gsap from 'gsap';
+import { ArrowUpRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import { BRAND, CAPABILITY_ROWS } from '@/data/siteData';
 import { PageMeta } from '@/components/PageMeta';
+import { VantaBackdrop } from '@/components/VantaBackdrop';
 import { CopyEmail } from '@/components/uilab/CopyEmail';
+import { FloatingLabelInput, FloatingLabelTextarea } from '@/components/uilab/FloatingLabel';
+import { EmailTypoField } from '@/components/uilab/EmailTypoFix';
+import { SelectMenu, type SelectOption } from '@/components/uilab/SelectMenu';
 import { SendButton } from '@/components/uilab/SendButton';
+import { PromiseToastPill, type PromiseToastStatus } from '@/components/uilab/PromiseToast';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
-interface FieldErrors {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-}
+const SERVICE_OPTIONS: SelectOption[] = [
+  ...CAPABILITY_ROWS.map((c) => ({
+    value: c.name,
+    label: c.name,
+    detail: c.track === 'Core Solution' ? 'Core' : 'Practice',
+  })),
+  { value: 'General Inquiry', label: 'General Inquiry', detail: 'Advisory' },
+];
+
+const ContactSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your full name.').max(100),
+  email: z.string().trim().email('Enter a valid work email (e.g. name@company.com).').max(160),
+  company: z.string().trim().min(2, 'Please enter your company name.').max(120),
+  service: z.string().trim().min(1, 'Please select a service.'),
+  message: z.string().trim().min(10, 'Share a short project note (at least 10 characters).').max(3000),
+  // Honeypot spam trap — hidden from real users.
+  website: z.string().max(0).optional(),
+});
+
+type ContactFormValues = z.infer<typeof ContactSchema>;
+
+const CONTACT_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || '/api/contact';
 
 export function ContactPage() {
   const [searchParams] = useSearchParams();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const startedAtRef = useRef<number>(Date.now());
+
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [toastStatus, setToastStatus] = useState<PromiseToastStatus>('idle');
+  const [toastMessage, setToastMessage] = useState('');
+  const [delivered, setDelivered] = useState(false);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
+  const [lastValues, setLastValues] = useState<ContactFormValues | null>(null);
 
-  const nameRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const subjectRef = useRef<HTMLInputElement>(null);
-  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    watch,
+    formState: { errors, dirtyFields, isSubmitting },
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(ContactSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      name: '',
+      email: '',
+      company: '',
+      service: '',
+      message: '',
+      website: '',
+    },
+  });
 
+  const nameVal = watch('name');
+  const companyVal = watch('company');
+  const messageVal = watch('message');
+  const emailVal = watch('email');
+  const serviceVal = watch('service');
+
+  // Pre-fill service & message when navigating from Capabilities DataTable / Services.
   useEffect(() => {
     const services = searchParams.get('services');
     if (!services) return;
-    setSubject((prev) => prev || `Consulting inquiry: ${services}`);
-    setMessage((prev) =>
-      prev ||
-      `Hello Akinori Technologies team,\n\nI would like to learn more about the following capabilities:\n- ${services
+    const first = services.split(',')[0]?.trim();
+    const matched = SERVICE_OPTIONS.find(
+      (opt) => opt.value.toLowerCase() === first?.toLowerCase(),
+    );
+    if (matched) setValue('service', matched.value, { shouldDirty: true });
+    setValue(
+      'message',
+      `I would like to discuss the following capabilities:\n- ${services
         .split(',')
         .map((s) => s.trim())
         .join('\n- ')}\n`,
+      { shouldDirty: true },
     );
-  }, [searchParams]);
+  }, [searchParams, setValue]);
 
-  function validate(): boolean {
-    const next: FieldErrors = {};
-    if (!name.trim()) next.name = 'Please enter your name.';
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Please enter a valid email address (for example, name@company.com).';
+  // Mild GSAP entrance choreography (honors prefers-reduced-motion).
+  useEffect(() => {
+    if (reduceMotion) return;
+    const ctx = gsap.context(() => {
+      gsap.from('[data-contact-hero]', {
+        y: 16,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('[data-contact-col]', {
+        y: 22,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        delay: 0.15,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, gridRef);
+    return () => ctx.revert();
+  }, [reduceMotion]);
+
+  async function submitToBackend(values: ContactFormValues) {
+    setLastValues(values);
+    setBackendUnavailable(false);
+    setToastStatus('loading');
+    setToastMessage('Sending your inquiry…');
+
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          startedAt: startedAtRef.current,
+        }),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : null;
+
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 503 || data?.code === 'NOT_CONFIGURED') {
+          setBackendUnavailable(true);
+        }
+        throw new Error(
+          data?.error ||
+            'Email delivery endpoint is offline in this preview. You can send via your email client below.',
+        );
+      }
+
+      setToastStatus('success');
+      setToastMessage('Inquiry sent — we will reply shortly.');
+      setDelivered(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Could not reach the server. Please try again or email hr@akinoritech.com.';
+      if (!backendUnavailable) setBackendUnavailable(true);
+      setToastStatus('error');
+      setToastMessage(msg.length > 62 ? 'Could not send right now.' : msg);
     }
-    if (!subject.trim()) next.subject = 'Please add a short subject line.';
-    if (!message.trim() || message.trim().length < 10) {
-      next.message = 'Please share a brief message (at least 10 characters).';
-    }
-    setErrors(next);
-    if (next.name) nameRef.current?.focus();
-    else if (next.email) emailRef.current?.focus();
-    else if (next.subject) subjectRef.current?.focus();
-    else if (next.message) messageRef.current?.focus();
-    return Object.keys(next).length === 0;
   }
 
+  const mailtoValues = lastValues ?? {
+    name: nameVal,
+    email: emailVal,
+    company: companyVal,
+    service: serviceVal || 'General Inquiry',
+    message: messageVal,
+  };
+
   const mailtoHref = `mailto:${BRAND.email}?subject=${encodeURIComponent(
-    subject || 'Inquiry from Akinoritech Website',
-  )}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}\n`)}`;
+    `[AKINORITECH] ${mailtoValues.service || 'Inquiry'} — ${mailtoValues.company || mailtoValues.name || 'Website'}`,
+  )}&body=${encodeURIComponent(
+    `Name: ${mailtoValues.name}\nWork Email: ${mailtoValues.email}\nCompany: ${mailtoValues.company}\nService: ${mailtoValues.service}\n\n${mailtoValues.message}\n`,
+  )}`;
 
   return (
-    <>
+    <div ref={gridRef}>
       <PageMeta
         title="Contact — AKINORITECH"
         description="Contact Akinori Technologies. 784 Summer Palm Ct, Sanford, Florida, 32771. Phone: +1 469 999 6855. Email: hr@akinoritech.com."
       />
 
-      {/* Masthead */}
-      <section className="bg-[#061224] text-white pt-32 sm:pt-36 pb-20 lg:pt-44 lg:pb-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5">
+      {/* ───────────────────────── CALM NAVY MASTHEAD + MILD VANTA.JS ───────────────────────── */}
+      <section ref={heroRef} className="relative bg-[#061224] text-white pt-32 pb-20 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-28 overflow-hidden">
+        <VantaBackdrop mode="net" className="opacity-55" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#061224]/70 via-[#061224]/55 to-[#061224]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <p
+            data-contact-hero
+            className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#b9d9f6] mb-5"
+          >
             Let’s Connect
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.032em] leading-[1.06]">
-            Contact Us
+          <h1
+            data-contact-hero
+            className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.032em] leading-[1.06] max-w-3xl"
+          >
+            Start a conversation with our team.
           </h1>
-          <p className="mt-5 max-w-2xl text-[17.5px] text-[#cddae9]">
-            We’d love to hear from you! Get in touch with our team.
+          <p
+            data-contact-hero
+            className="mt-5 max-w-2xl text-[17px] sm:text-[18px] leading-[1.65] text-[#d0dceb]"
+          >
+            We’d love to hear from you. Share your business goals or technology challenge and our
+            Sanford, Florida team will follow up directly.
           </p>
         </div>
       </section>
 
-      {/* Main Content */}
+      {/* ───────────────────────── TWO-COLUMN CONTACT (DETAILS + FORM) ───────────────────────── */}
       <section className="bg-[#f4f6f9] py-16 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Contact Form */}
-          <Reveal className="lg:col-span-7 min-w-0">
-            <div className="rounded-2xl border border-border bg-white p-6 sm:p-10 lg:p-12 shadow-raised">
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
-                Send us a Message
-              </h2>
-              <p className="mt-1.5 text-[15px] text-muted-foreground">
-                We would love to hear from you!
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* LEFT COLUMN — DETAILS */}
+          <aside data-contact-col className="lg:col-span-5 min-w-0 space-y-6">
+            <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-raised">
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-accent-cobalt mb-2">
+                Direct Contact
               </p>
-
-              {submitted ? (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="mt-8 rounded-2xl bg-[#f4f7fc] border border-border p-7 sm:p-8 text-center space-y-5"
-                >
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0a4da2]/10 text-accent-cobalt">
-                    <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-xl font-semibold text-foreground">
-                      Message Prepared
-                    </h3>
-                    <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground max-w-md mx-auto">
-                      Thank you, <strong className="text-foreground">{name}</strong>. Open your
-                      email client below to send this directly to{' '}
-                      <span className="font-medium text-accent-cobalt">{BRAND.email}</span>.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap justify-center gap-3 pt-1">
-                    <a
-                      href={mailtoHref}
-                      className="inline-flex h-11 touch-manipulation items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:bg-accent-cobalt transition-colors"
-                    >
-                      <Mail className="h-4 w-4" aria-hidden="true" />
-                      Open in Email Client
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setName('');
-                        setEmail('');
-                        setSubject('');
-                        setMessage('');
-                      }}
-                      className="inline-flex h-11 touch-manipulation items-center rounded-full border border-border bg-white px-6 text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
-                    >
-                      Send Another Message
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (validate()) setSubmitted(true);
-                  }}
-                  className="mt-8 space-y-5"
-                  noValidate
-                >
-                  <div className="grid sm:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2"
-                      >
-                        Your Name *
-                      </label>
-                      <input
-                        ref={nameRef}
-                        id="contact-name"
-                        name="name"
-                        type="text"
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => {
-                          setName(e.target.value);
-                          if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
-                        }}
-                        placeholder="Jordan Taylor…"
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                        className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors ${
-                          errors.name
-                            ? 'border-red-400 focus:border-red-500'
-                            : 'border-border focus:border-accent-cobalt'
-                        }`}
-                      />
-                      {errors.name && (
-                        <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
-                          {errors.name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-email"
-                        className="block text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2"
-                      >
-                        Your Email *
-                      </label>
-                      <input
-                        ref={emailRef}
-                        id="contact-email"
-                        name="email"
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        spellCheck={false}
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
-                        }}
-                        placeholder="you@company.com…"
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                        className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors ${
-                          errors.email
-                            ? 'border-red-400 focus:border-red-500'
-                            : 'border-border focus:border-accent-cobalt'
-                        }`}
-                      />
-                      {errors.email && (
-                        <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-subject"
-                      className="block text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2"
-                    >
-                      Subject *
-                    </label>
-                    <input
-                      ref={subjectRef}
-                      id="contact-subject"
-                      name="subject"
-                      type="text"
-                      autoComplete="off"
-                      value={subject}
-                      onChange={(e) => {
-                        setSubject(e.target.value);
-                        if (errors.subject) setErrors((p) => ({ ...p, subject: undefined }));
-                      }}
-                      placeholder="Project inquiry or consulting topic…"
-                      aria-invalid={Boolean(errors.subject)}
-                      aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                      className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors ${
-                        errors.subject
-                          ? 'border-red-400 focus:border-red-500'
-                          : 'border-border focus:border-accent-cobalt'
-                      }`}
-                    />
-                    {errors.subject && (
-                      <p id="contact-subject-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
-                        {errors.subject}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2"
-                    >
-                      Your Message *
-                    </label>
-                    <textarea
-                      ref={messageRef}
-                      id="contact-message"
-                      name="message"
-                      rows={5}
-                      value={message}
-                      onChange={(e) => {
-                        setMessage(e.target.value);
-                        if (errors.message) setErrors((p) => ({ ...p, message: undefined }));
-                      }}
-                      placeholder="Tell us about your project, challenge, or inquiry…"
-                      aria-invalid={Boolean(errors.message)}
-                      aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                      className={`w-full rounded-xl border bg-[#fafbfd] px-4 py-3 text-base sm:text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cobalt/30 transition-colors resize-none ${
-                        errors.message
-                          ? 'border-red-400 focus:border-red-500'
-                          : 'border-border focus:border-accent-cobalt'
-                      }`}
-                    />
-                    {errors.message && (
-                      <p id="contact-message-error" role="alert" className="mt-1.5 text-xs text-red-600 font-medium">
-                        {errors.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="text-xs text-muted-foreground">
-                      Direct: <span className="font-mono-tech text-foreground">{BRAND.email}</span>
-                    </div>
-                    <SendButton
-                      type="submit"
-                      label="Submit"
-                      sentLabel="Prepared"
-                      onBeforeSend={validate}
-                      onSent={() => setSubmitted(true)}
-                    />
-                  </div>
-                </form>
-              )}
-            </div>
-          </Reveal>
-
-          {/* Direct Contact & Privacy Map */}
-          <Reveal delay={0.06} className="lg:col-span-5 min-w-0 space-y-6">
-            <div className="rounded-2xl border border-border bg-white p-6 sm:p-9 space-y-6 shadow-raised overflow-hidden">
-              <h2 className="font-display text-2xl font-semibold text-foreground">Get in Touch</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-foreground mb-6">
+                Get in Touch
+              </h2>
 
               <div className="divide-y divide-border border-y border-border">
                 <div className="py-5">
-                  <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                    Our Location
-                  </p>
+                  <div className="flex items-center gap-2 text-muted-foreground mb-2">
+                    <MapPin className="size-4 text-accent-cobalt shrink-0" aria-hidden="true" />
+                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em]">
+                      Our Location
+                    </span>
+                  </div>
                   <a
                     href={BRAND.mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-start gap-2.5 text-[15px] font-medium text-foreground hover:text-accent-cobalt transition-colors leading-relaxed"
+                    className="inline-flex items-start gap-1.5 text-[15px] font-medium text-foreground hover:text-accent-cobalt transition-colors leading-relaxed"
                   >
-                    <MapPin className="h-4.5 w-4.5 text-accent-cobalt shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{BRAND.address}</span>
+                    <ArrowUpRight className="size-4 shrink-0 mt-1 text-muted-foreground" aria-hidden="true" />
                   </a>
                 </div>
 
                 <div className="py-5">
-                  <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
-                    Call Us On
-                  </p>
+                  <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
+                    <Phone className="size-4 text-accent-cobalt shrink-0" aria-hidden="true" />
+                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em]">
+                      Call Us On
+                    </span>
+                  </div>
                   <CopyEmail
                     email={BRAND.phone}
                     href={BRAND.phoneHref}
@@ -340,9 +267,12 @@ export function ContactPage() {
                 </div>
 
                 <div className="py-5">
-                  <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
-                    Email us
-                  </p>
+                  <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
+                    <Mail className="size-4 text-accent-cobalt shrink-0" aria-hidden="true" />
+                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em]">
+                      Email Us
+                    </span>
+                  </div>
                   <CopyEmail
                     email={BRAND.email}
                     href={BRAND.emailHref}
@@ -351,29 +281,34 @@ export function ContactPage() {
                   />
                 </div>
               </div>
+
+              <p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">
+                Akinori Technologies · U.S.-based IT consulting &amp; professional services.
+              </p>
             </div>
 
+            {/* Privacy-respecting Sanford, FL Map */}
             <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-raised">
               {mapLoaded ? (
                 <iframe
-                  title="Akinori Technologies Office Location — Sanford, Florida"
+                  title="Akinori Technologies Office — Sanford, Florida"
                   src={BRAND.mapsEmbedUrl}
-                  className="w-full h-72 border-0"
+                  className="w-full h-64 sm:h-72 border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="h-72 bg-[#061224] text-white flex flex-col items-center justify-center p-8 text-center ink-grid">
-                  <MapPin className="h-6 w-6 text-[#b9d9f6] mb-3" aria-hidden="true" />
+                <div className="h-64 sm:h-72 bg-[#061224] text-white flex flex-col items-center justify-center p-6 text-center ink-grid">
+                  <MapPin className="size-6 text-[#b9d9f6] mb-3" aria-hidden="true" />
                   <p className="font-display text-lg font-semibold">Sanford, Florida</p>
-                  <p className="mt-1 text-xs text-white/60 max-w-xs leading-relaxed">
-                    Google Maps is paused until you choose to load it.
+                  <p className="mt-1.5 text-[13px] text-white/65 max-w-xs leading-relaxed">
+                    Google Maps stays paused until you choose to load it.
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => setMapLoaded(true)}
-                      className="inline-flex h-11 items-center touch-manipulation rounded-full bg-white px-5 text-xs font-semibold text-[#061224] hover:bg-[#dcebfb] transition-colors cursor-pointer"
+                      className="inline-flex h-11 touch-manipulation items-center rounded-full bg-white px-5 text-[13px] font-semibold text-[#061224] hover:bg-[#dcebfb] transition-colors cursor-pointer"
                     >
                       Accept &amp; Load Map
                     </button>
@@ -381,18 +316,178 @@ export function ContactPage() {
                       href={BRAND.mapsUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-11 touch-manipulation items-center gap-1 rounded-full border border-white/25 px-5 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+                      className="inline-flex h-11 touch-manipulation items-center gap-1 rounded-full border border-white/25 px-5 text-[13px] font-medium text-white hover:bg-white/10 transition-colors"
                     >
                       Open Maps
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
               )}
             </div>
-          </Reveal>
+          </aside>
+
+          {/* RIGHT COLUMN — FORM */}
+          <div data-contact-col className="lg:col-span-7 min-w-0">
+            <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 lg:p-10 shadow-raised">
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-accent-cobalt mb-2">
+                Send a Message
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
+                Tell us how we can help
+              </h2>
+              <p className="mt-2 text-[15px] text-muted-foreground">
+                All fields are required so we can route your inquiry accurately.
+              </p>
+
+              {delivered ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mt-8 rounded-2xl border border-[#bfdbfe] bg-[#f4f8fe] p-8 text-center space-y-5"
+                >
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#0a4da2]/12 text-accent-cobalt">
+                    <CheckCircle2 className="size-6" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-display text-xl font-semibold text-foreground">
+                      Message received
+                    </h3>
+                    <p className="text-[15px] text-muted-foreground max-w-md mx-auto leading-relaxed">
+                      Thank you, <strong className="text-foreground">{lastValues?.name}</strong>.
+                      Your inquiry regarding{' '}
+                      <strong className="text-foreground">{lastValues?.service}</strong> has been
+                      sent to {BRAND.email}.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDelivered(false);
+                      setToastStatus('idle');
+                      reset();
+                      startedAtRef.current = Date.now();
+                    }}
+                    className="inline-flex h-11 touch-manipulation items-center rounded-full border border-border bg-white px-6 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  >
+                    Send another message
+                  </button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSubmit(submitToBackend)}
+                  className="mt-8 space-y-5"
+                  noValidate
+                >
+                  {/* Honeypot spam trap */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input
+                      id="contact-website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      {...register('website')}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <FloatingLabelInput
+                      label="Full name"
+                      autoComplete="name"
+                      value={nameVal}
+                      error={errors.name?.message}
+                      valid={Boolean(dirtyFields.name && !errors.name && nameVal.length >= 2)}
+                      {...register('name')}
+                    />
+                    <FloatingLabelInput
+                      label="Company"
+                      autoComplete="organization"
+                      value={companyVal}
+                      error={errors.company?.message}
+                      valid={Boolean(dirtyFields.company && !errors.company && companyVal.length >= 2)}
+                      {...register('company')}
+                    />
+                  </div>
+
+                  <Controller
+                    control={control}
+                    name="email"
+                    render={({ field }) => (
+                      <EmailTypoField
+                        label="Work email"
+                        name={field.name}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        error={errors.email?.message}
+                      />
+                    )}
+                  />
+
+                  <Controller
+                    control={control}
+                    name="service"
+                    render={({ field }) => (
+                      <SelectMenu
+                        label="Service of interest"
+                        options={SERVICE_OPTIONS}
+                        value={field.value}
+                        onChange={field.onChange}
+                        error={errors.service?.message}
+                      />
+                    )}
+                  />
+
+                  <FloatingLabelTextarea
+                    label="Message"
+                    rows={5}
+                    value={messageVal}
+                    error={errors.message?.message}
+                    {...register('message')}
+                  />
+
+                  {/* Honest fallback when backend serverless function isn't deployed in preview */}
+                  {backendUnavailable && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-[13.5px] text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <p className="leading-snug">
+                        This preview doesn’t have the <code className="font-mono-tech text-xs">/api/contact</code>{' '}
+                        Resend function live yet. Send directly via your email client instead:
+                      </p>
+                      <a
+                        href={mailtoHref}
+                        className="inline-flex h-10 shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-full bg-[#061224] px-4 text-xs font-semibold text-white hover:bg-accent-cobalt transition-colors"
+                      >
+                        <Mail className="size-3.5" aria-hidden="true" />
+                        <span>Open email</span>
+                      </a>
+                    </div>
+                  )}
+
+                  <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
+                    <PromiseToastPill
+                      status={toastStatus}
+                      message={toastMessage}
+                      onRetry={
+                        lastValues ? () => void submitToBackend(lastValues) : undefined
+                      }
+                    />
+                    <SendButton
+                      type="submit"
+                      label={isSubmitting ? 'Sending…' : 'Send message'}
+                      sentLabel="Sent"
+                      className="w-full sm:w-auto shrink-0"
+                    />
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

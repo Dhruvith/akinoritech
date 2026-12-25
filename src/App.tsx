@@ -4,9 +4,9 @@ import { MotionConfig } from 'motion/react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ScrollProgress } from '@/components/MotionPrimitives';
+import { useLenisSmoothScroll } from '@/hooks/useLenis';
 import { HomePage } from '@/pages/HomePage';
 
-// Code-split secondary routes for faster initial page load
 const AboutPage = lazy(() =>
   import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })),
 );
@@ -34,6 +34,7 @@ function RouteFallback() {
 
 function Layout() {
   const { pathname, hash } = useLocation();
+  useLenisSmoothScroll();
 
   useEffect(() => {
     if (!hash) {
